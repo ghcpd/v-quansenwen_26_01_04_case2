@@ -9,13 +9,16 @@ class DataProcessor:
     def __init__(self):
         self.result = None
         self._processing = False
+        self._completed = threading.Event()
 
     def process_data(self, data):
         """
         Starts processing data in a background thread.
         """
         self._processing = True
+        self._completed.clear()
         thread = threading.Thread(target=self._worker, args=(data,))
+        thread.daemon = True
         thread.start()
 
     def _worker(self, data):
@@ -30,3 +33,16 @@ class DataProcessor:
         
         self.result = f"Processed: {data}"
         self._processing = False
+        self._completed.set()
+
+    def wait_for_completion(self, timeout=None):
+        """
+        Blocks until the background job completes.
+        
+        Args:
+            timeout: Maximum time to wait in seconds. If None, waits indefinitely.
+        
+        Returns:
+            True if completed, False if timed out.
+        """
+        return self._completed.wait(timeout=timeout)
