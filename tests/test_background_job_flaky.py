@@ -13,9 +13,11 @@ def test_async_processing_completion():
     """
     processor = DataProcessor()
     processor.process_data("test_item")
-    
-    # Wait for the job to finish
-    # The developer assumed 0.1s is "plenty of time"
-    time.sleep(0.1)
-    
+
+    # Non-blocking: processing should be in the background
+    assert processor.is_processing is True
+
+    # Wait deterministically for completion (avoid fixed sleeps in tests)
+    assert processor.wait_for_completion(timeout=0.5) is True
+
     assert processor.result == "Processed: test_item"

@@ -18,18 +18,26 @@ Run the test suite using pytest:
 python -m pytest
 ```
 
-## Observing Flakiness
+## Observing Flakiness (historical)
 
-The tests in this project are designed to be **flaky**. They will not pass 100% of the time, nor fail 100% of the time.
+The tests in this project were originally designed to be **flaky** (timing and cache races).
 
-To observe the flaky behavior, run the tests multiple times:
+## Stability fixes (2026-01-04)
+
+Flakiness has been fixed so the test-suite is now deterministic:
+
+- DataProcessor: added wait_for_completion(timeout) and is_processing so callers/tests can synchronize on completion instead of using fixed sleeps.
+- FlagManager: made cache updates atomic on write and added a lock; get_flag() now returns the most-recent value immediately after set_flag().
+
+Run the (now-stable) test suite:
 
 ```bash
-# Run 10 times
-for i in {1..10}; do python -m pytest; done
-```
+# run once
+python -m pytest -q
 
-Or simply run `python -m pytest` repeatedly.
+# run repeatedly to confirm stability
+for i in {1..10}; do python -m pytest -q || break; done
+```
 
 ## Project Overview
 

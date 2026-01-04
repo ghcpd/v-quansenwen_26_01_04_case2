@@ -32,10 +32,8 @@ def test_flag_update_consistency():
     manager.set_flag("dark_mode", False)
     assert manager.get_flag("dark_mode") is False
     
-    # 2. Update the value
-    # This operation takes random time (1ms - 50ms)
+    # 2. Update the value (persistence latency is simulated but cache is updated)
     manager.set_flag("dark_mode", True)
-    
-    # 3. Verify update
-    # If step 2 was fast, we might hit the stale cache from step 1
+
+    # 3. Verify update — should be immediate and deterministic (no sleeps/retries)
     assert manager.get_flag("dark_mode") is True
