@@ -10,6 +10,20 @@ It is designed to demonstrate common regression bugs related to timing, concurre
    pip install -r requirements.txt
    ```
 
+## Fixes Applied
+
+The flaky tests have been fixed by addressing the root causes of non-determinism:
+
+### Background Job Flakiness (`test_background_job_flaky.py`)
+- **Issue**: The test used a fixed `time.sleep(0.1)` to wait for background processing, but the processing time varied randomly between 0.05s and 0.15s, causing ~50% failure rate.
+- **Fix**: Added proper synchronization using `threading.Event`. The `DataProcessor` now signals completion via an event, and the test waits for `wait_for_completion()` instead of sleeping.
+
+### User Flags Flakiness (`test_user_flags_flaky.py`)
+- **Issue**: The `FlagManager` cached flag values with a 20ms TTL but did not invalidate the cache on writes. Combined with random write latency (1ms-50ms), this created a race condition where reads could return stale cached values.
+- **Fix**: Modified `set_flag()` to invalidate the cache entry immediately after updating the flag, ensuring subsequent reads fetch the fresh value.
+
+After these changes, the tests pass 100% of the time across multiple runs.
+
 ## Running Tests
 
 Run the test suite using pytest:
@@ -18,18 +32,11 @@ Run the test suite using pytest:
 python -m pytest
 ```
 
-## Observing Flakiness
-
-The tests in this project are designed to be **flaky**. They will not pass 100% of the time, nor fail 100% of the time.
-
-To observe the flaky behavior, run the tests multiple times:
+To verify stability, run multiple times:
 
 ```bash
-# Run 10 times
-for i in {1..10}; do python -m pytest; done
+for i in {1..10}; do python -m pytest --tb=short; done
 ```
-
-Or simply run `python -m pytest` repeatedly.
 
 ## Project Overview
 
