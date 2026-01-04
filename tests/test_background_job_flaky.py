@@ -13,9 +13,9 @@ def test_async_processing_completion():
     """
     processor = DataProcessor()
     processor.process_data("test_item")
-    
-    # Wait for the job to finish
-    # The developer assumed 0.1s is "plenty of time"
-    time.sleep(0.1)
-    
+
+    # Wait deterministically for completion instead of sleeping. The
+    # wait_until_done API uses a threading.Event and avoids timing races.
+    finished = processor.wait_until_done(timeout=0.5)
+    assert finished, "background worker did not finish within timeout"
     assert processor.result == "Processed: test_item"
