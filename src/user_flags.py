@@ -21,9 +21,9 @@ class FlagManager:
         time.sleep(write_latency)
         
         self._flags[name] = value
-        # NOTE: We intentionally 'forgot' to invalidate the cache here.
-        # We are relying on the TTL to expire the old value.
-        # This creates a race condition between the test execution speed and the TTL.
+        # Invalidate cache on write to ensure consistency
+        if name in self._cache:
+            del self._cache[name]
 
     def get_flag(self, name):
         """
