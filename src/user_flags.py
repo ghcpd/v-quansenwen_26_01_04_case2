@@ -4,6 +4,10 @@ import random
 class FlagManager:
     """
     Manages feature flags with an in-memory cache for performance.
+
+    Fix: invalidate or update the cache immediately on writes so callers
+    see the updated value deterministically. Tests should not rely on
+    timing-based TTL expirations.
     """
     def __init__(self):
         self._flags = {}
@@ -14,16 +18,19 @@ class FlagManager:
     def set_flag(self, name, value):
         """
         Updates a feature flag.
+
+        Side-effect: update the in-memory cache immediately so subsequent
+        get_flag calls return the new value deterministically.
         """
         # Simulate some latency in the persistence layer (e.g., database write)
-        # Latency varies between 1ms and 50ms
+        # Latency varies between 1ms and 50ms (kept for realism but tests won't
+        # rely on timing to observe changes).
         write_latency = random.uniform(0.001, 0.05)
         time.sleep(write_latency)
         
         self._flags[name] = value
-        # NOTE: We intentionally 'forgot' to invalidate the cache here.
-        # We are relying on the TTL to expire the old value.
-        # This creates a race condition between the test execution speed and the TTL.
+        # Immediately update the cache so readers observe the new value.
+        self._cache[name] = (value, time.time())
 
     def get_flag(self, name):
         """
