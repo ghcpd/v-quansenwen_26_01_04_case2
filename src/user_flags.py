@@ -13,7 +13,7 @@ class FlagManager:
 
     def set_flag(self, name, value):
         """
-        Updates a feature flag.
+        Updates a feature flag and immediately invalidates the cache.
         """
         # Simulate some latency in the persistence layer (e.g., database write)
         # Latency varies between 1ms and 50ms
@@ -21,9 +21,11 @@ class FlagManager:
         time.sleep(write_latency)
         
         self._flags[name] = value
-        # NOTE: We intentionally 'forgot' to invalidate the cache here.
-        # We are relying on the TTL to expire the old value.
-        # This creates a race condition between the test execution speed and the TTL.
+        # FIXED: Immediately invalidate the cache for this flag after write
+        # This ensures that the next get_flag call fetches the fresh value
+        # instead of relying on the TTL which can race with variable write latency
+        if name in self._cache:
+            del self._cache[name]
 
     def get_flag(self, name):
         """

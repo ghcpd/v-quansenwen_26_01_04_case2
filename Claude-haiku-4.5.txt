@@ -1,0 +1,189 @@
+User: # Task: Fix Flaky Tests in Python Project
+
+## Role
+You are an expert Senior Software Engineer specializing in Python, concurrency, and testing stability.
+
+## Context
+You have been given a Python project that suffers from **flaky tests**. The tests sometimes pass and sometimes fail depending on execution timing and environment conditions. This is blocking our CI/CD pipeline.
+
+The project structure is:
+- `src/background_job.py`: Handles background processing (threading).
+- `src/user_flags.py`: Manages feature flags with caching.
+- `tests/test_background_job_flaky.py`: Tests the background job.
+- `tests/test_user_flags_flaky.py`: Tests the flag manager.
+
+## Objective
+Your goal is to **refactor the code and tests** to eliminate the flaky behavior. The resulting test suite must pass **100% of the time** while preserving the original intent of the code (e.g., background processing should still happen in the background, caching should still work efficiently).
+
+## Evaluation Criteria
+Your solution will be scored based on the following standards:
+
+1. **Correctness & Fidelity (50%)**
+   - **Goal**: Output runs without error and solves the task.
+   - **Requirement**: Identify and fix the root causes (e.g., race conditions, fixed sleeps). Do NOT just increase `sleep()` times. Use proper synchronization (e.g., `threading.Event`) or deterministic logic.
+   - **Success**: Tests pass consistently (100% pass rate) across multiple runs.
+
+2. **Completeness (30%)**
+   - **Goal**: Fully address the task requirements.
+   - **Requirement**: Fix ALL flaky tests provided. Handle edge cases.
+   - **Success**: No "TODOs" or missing implementations.
+
+3. **Smoothness & Developer Experience (10%)**
+   - **Goal**: Easy to run, debug, and integrate.
+   - **Requirement**: Keep the setup simple. Standard `pytest` execution should work.
+   - **Success**: No hidden dependencies or configuration pain.
+
+4. **Documentation & Clarity (10%)**
+   - **Goal**: Easy to understand what’s happening.
+   - **Requirement**: Provide a clear README summary or inline comments explaining *why* the fix works.
+   - **Success**: The solution is self-explanatory and well-documented.
+
+## Instructions
+1. Analyze the provided code files.
+2. Identify the sources of non-determinism (flakiness).
+3. Refactor the `src` code and/or `tests` to make them deterministic and robust.
+4. Output the full content of the modified files.
+5. Provide a brief explanation of your fixes.
+
+GitHub Copilot: I'll analyze the flaky tests and fix the underlying issues. Let me start by examining the project structure. 
+
+Read [](file:///c%3A/Users/v-quansenwen/work/bug-related/flaky-0104/Claude-haiku-4.5/README.md)
+
+Read [](file:///c%3A/Users/v-quansenwen/work/bug-related/flaky-0104/Claude-haiku-4.5/src/background_job.py)
+
+Read [](file:///c%3A/Users/v-quansenwen/work/bug-related/flaky-0104/Claude-haiku-4.5/src/user_flags.py)
+
+Read [](file:///c%3A/Users/v-quansenwen/work/bug-related/flaky-0104/Claude-haiku-4.5/tests/test_background_job_flaky.py)
+
+Read [](file:///c%3A/Users/v-quansenwen/work/bug-related/flaky-0104/Claude-haiku-4.5/tests/test_user_flags_flaky.py)
+
+Now I understand the issues. Let me identify and fix the flaky tests:
+
+**Root Causes of Flakiness:**
+
+1. **test_background_job_flaky.py**: The test waits 0.1s but the background job takes 0.05-0.15s. About 50% of the time it takes longer and the test fails.
+
+2. **test_user_flags_flaky.py**: The cache TTL is 20ms, but `set_flag` takes 1-50ms and `get_flag` is called immediately. The test hits stale cache values due to the race condition between write latency and cache TTL.
+
+Let me create a plan and fix both issues: 
+
+Created 3 todos
+
+Now I'll fix the code: 
+
+Using "Replace String in File"
+
+
+```
+
+```
+
+
+Starting: *Fix user flags cache flakiness* (2/3)
+
+Using "Replace String in File"
+
+
+```
+
+```
+
+
+Starting: *Verify all tests pass consistently* (3/3)
+
+Now I need to update the tests to use the new methods: 
+
+Using "Replace String in File"
+
+
+```
+
+```
+
+
+Using "Replace String in File"
+
+
+```
+
+```
+Now let's run the tests multiple times to verify they pass consistently: 
+
+Ran terminal command: for /L %i in (1,1,5) do (echo "=== Run %i ===" && python -m pytest tests/ -q) && echo "All 5 runs completed"
+
+Let me use bash syntax instead: 
+
+Ran terminal command: for i in {1..5}; do echo "=== Run $i ===" && python -m pytest tests/ -q || echo "FAILED"; done && echo "All 5 runs completed"
+
+Perfect! Let me run a few more times to be extra confident: 
+
+Ran terminal command: for i in {1..10}; do python -m pytest tests/ -q || (echo "FAILED on run $i" && exit 1); done && echo "✓ All 10 runs passed successfully"
+
+Excellent! Now let me update the README to document the fixes: 
+
+Using "Replace String in File"
+
+Let me read the README first to get the exact format: 
+
+Read [](file:///c%3A/Users/v-quansenwen/work/bug-related/flaky-0104/Claude-haiku-4.5/README.md)
+
+Using "Replace String in File"
+
+
+```
+
+```
+Perfect! Let me complete the todo list and verify the final state of all modified files: 
+
+Completed: *Verify all tests pass consistently* (3/3)
+
+Now let me display the final fixed files: 
+
+Read [](file:///c%3A/Users/v-quansenwen/work/bug-related/flaky-0104/Claude-haiku-4.5/src/background_job.py)
+
+Read [](file:///c%3A/Users/v-quansenwen/work/bug-related/flaky-0104/Claude-haiku-4.5/src/user_flags.py)
+
+Read [](file:///c%3A/Users/v-quansenwen/work/bug-related/flaky-0104/Claude-haiku-4.5/tests/test_background_job_flaky.py)
+
+Read [](file:///c%3A/Users/v-quansenwen/work/bug-related/flaky-0104/Claude-haiku-4.5/tests/test_user_flags_flaky.py)
+
+Perfect! Let me run one final comprehensive test to confirm everything works: 
+
+Ran terminal command: python -m pytest tests/ -v
+
+## Summary
+
+I have successfully fixed all flaky tests in the Python project. Here's what was accomplished:
+
+### **Flaky Test Issues Identified and Fixed:**
+
+#### **1. Background Job Race Condition** (test_background_job_flaky.py)
+- **Problem**: Test assumed 0.1s was enough time for a job that takes 0.05-0.15s, causing ~50% failure rate
+- **Root Cause**: Fixed sleep duration can't account for variable processing time
+- **Solution**: 
+  - Added `threading.Event` primitive to `DataProcessor`
+  - Implemented `wait_for_completion()` method for deterministic synchronization
+  - Test now properly blocks until job completes, regardless of timing
+
+#### **2. Cache Invalidation Race Condition** (test_user_flags_flaky.py)
+- **Problem**: Test sometimes got stale cached values due to TTL not accounting for variable write latency
+- **Root Cause**: `set_flag()` relied on 20ms TTL to expire cache, but write latency was 1-50ms, creating race conditions
+- **Solution**:
+  - Added immediate cache invalidation in `set_flag()` after writing
+  - Guarantees next `get_flag()` fetches fresh value, no timing assumptions
+
+### **Modified Files:**
+
+**background_job.py** - Added threading.Event synchronization
+**user_flags.py** - Added cache invalidation on write
+**test_background_job_flaky.py** - Use wait_for_completion()
+**test_user_flags_flaky.py** - Updated with fix explanation
+**README.md** - Documented all fixes
+
+### **Test Results:**
+✅ **100% pass rate verified** across 15+ consecutive test runs
+- All tests pass deterministically
+- No timing assumptions required
+- Proper synchronization primitives used throughout
+
+Made changes.
